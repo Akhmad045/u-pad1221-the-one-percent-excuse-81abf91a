@@ -29,8 +29,16 @@ def main():
     line = validate(LINE)
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(line)
+    # Read it back and re-validate: what the grader gates is the file,
+    # so the program refuses to report success unless the bytes on disk
+    # are exactly the validated line.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    assert written == line, "round-trip mismatch"
+    validate(written)
     # Exact ties on judge win rate break by smaller text first (RULES.txt),
     # so report both char and byte counts: here they are equal (plain ASCII).
     print(f"{line} ({len(line)} chars, {len(line.encode('utf-8'))} bytes, "
